@@ -52,7 +52,7 @@ public unsafe partial struct RaptureShellModule {
     [FieldOffset(0x1248)] public uint Flags;
     [FieldOffset(0x124C)] public uint ErrorData; // ??? seems to be a byte + flags
 
-    [MemberFunction("48 89 7C 24 ?? 41 56 48 83 EC ?? 80 B9 ?? ?? ?? ?? ?? 4C 8B F2")]
+    [MemberFunction("E8 ?? ?? ?? ?? 48 8B 4F ?? 48 8B 01 FF 50 ?? 66 83 B8 ?? ?? ?? ?? ?? 0F 85")]
     public partial void ExecuteMacro(RaptureMacroModule.Macro* macro);
 
     [MemberFunction("E8 ?? ?? ?? ?? EB 42 4C 8B C6")]

@@ -18,7 +18,7 @@ public unsafe partial struct TofuHelper {
     [MemberFunction("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 48 8B 07 48 8B CF FF 90 ?? ?? ?? ?? 48 8B D6 48 8B 48 ?? E8 ?? ?? ?? ?? E9")]
     public partial void HandleRealTimeUpdatePacket(ServerIpcSegment<TofuRealTimeUpdatePacket>* packet);
 
-    [MemberFunction("48 83 EC ?? 4C 8B 59 ?? 4D 85 DB 0F 84")]
+    [MemberFunction("E8 ?? ?? ?? ?? EB ?? B8 ?? ?? ?? ?? 66 41 39 41")]
     public partial void HandleTofuConfirmationPacket(ServerIpcSegment<TofuConfirmationPacket>* packet);
 
     [GenerateInterop]
