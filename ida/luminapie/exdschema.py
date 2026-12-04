@@ -9,35 +9,44 @@ from luminapie.definitions import (
 from yaml import load, Loader
 from zipfile import ZipFile
 from tempfile import TemporaryFile
+import time
 
 
-def get_url(url, supress=False):
-    # type: (str, bool) -> bytes | None
-    req = Request(url)
-    try:
-        resp = urlopen(req)
-        return resp.read()
-    except HTTPError as e:
-        if not supress:
-            print("HTTP Error code: ", e.code, " for url: ", url)
-        return None
-    except URLError as e:
-        if not supress:
-            print("HTTP Reason: ", e.reason, " for url: ", url)
-        return None
+def get_url(url, supress=False, retries=3, timeout=30):
+    # type: (str, bool, int, int) -> bytes | None
+    req = Request(url, headers={"User-Agent": "FFXIVClientStructs-IDA"})
+    for attempt in range(retries):
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt + 1 < retries:
+                time.sleep(attempt + 1)
+                continue
+            if not supress:
+                print("HTTP Error code: ", e.code, " for url: ", url)
+            return None
+        except (URLError, TimeoutError, OSError) as e:
+            if attempt + 1 < retries:
+                time.sleep(attempt + 1)
+                continue
+            if not supress:
+                reason = e.reason if isinstance(e, URLError) else e
+                print("HTTP Reason: ", reason, " for url: ", url)
+            return None
+    return None
 
 
 # TODO: Add the ability to use previous version schemas as well
 def get_definitions(schema):
     # type: (SemanticVersion) -> dict[str, list[Definition]]
     exd_schema_map = {}
+    url = "https://github.com/xivdev/EXDSchema/archive/refs/heads/latest.zip"
+    data = get_url(url, supress=False)
+    if data is None:
+        raise RuntimeError(f"Failed to download EXDSchema from {url}")
     with TemporaryFile() as f:
-        f.write(
-            get_url(
-                "https://github.com/xivdev/EXDSchema/archive/refs/heads/latest.zip",
-                True,
-            )
-        )
+        f.write(data)
         f.seek(0)
         schema_zip = ZipFile(f)
 
