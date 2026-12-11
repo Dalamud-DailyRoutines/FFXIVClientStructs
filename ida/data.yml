@@ -13002,6 +13002,7 @@ classes:
         base: Client::Game::Character::ContainerInterface
     funcs:
       0x1408C8480: UpdateVfx
+      0x1408CA4D0: GetVfxWeaponIndex
   Client::Game::Character::VfxContainer:
     vtbls:
       - ea: 0x1421A4390
@@ -13667,6 +13668,7 @@ classes:
       0x140FF3A70: UpdateFateDirectorToDo
       0x140FF4200: UpdateDynamicEventToDo
       0x140FF5F70: UpdateQuestToDo
+      0x140FF3660: UpdateWorldTravelToDo
       0x140FF9E80: UpdateStatusDisplay
       0x140FFB260: GetMainCommandString  # MainCommand exd
       0x140FFB590: OpenSystemMenu
@@ -15684,6 +15686,8 @@ classes:
       0x140D7F1A0: ctor
       0x140D7F280: Finalizer
       0x140D81920: SetupWorldTravelInfo # (agent*, uint currentWorld, uint targetWorld)
+      0x140D81390: UpdateStatusAddon
+      0x140D81890: SetQueueStatus
   Client::UI::Agent::AgentRideShooting:
     vtbls:
       - ea: 0x14220C920
@@ -17387,6 +17391,7 @@ classes:
       20: ProcessEnterTerritory
       26: ProcessUIEvent # CustomTalkEventHandler calls lua function "OnUI"
       28: EnterEvent
+      30: IsAcceptSayEvent # (EventHandler*, Utf8String*, GameObject**, int*) -> bool, the last two arguments are returned only if the result is true
       40: ProcessYield
       52: ProcessEventSceneTask
       58: EndEvent
@@ -29309,8 +29314,11 @@ classes:
       0x141F0C300: ?hasValidPartitions@hkaSkeletonUtils@@SA?AVhkBool@@AEBVhkaSkeleton@@@Z
       0x141F0B9D0: ?markDescendants@hkaSkeletonUtils@@SAXPEBVhkaSkeleton@@HPEA_N_N@Z
       0x141F09EE0: ?transformLocalPoseToModelPose@hkaSkeletonUtils@@SAXHPEBFPEIBVhkQsTransformf@@PEIAV2@@Z
+      0x141F09F10: transformLocalBoneToModelBone
       0x141F0A400: ?transformLocalPoseToWorldPose@hkaSkeletonUtils@@SAXHPEBFAEBVhkQsTransformf@@PEIBV2@PEIAV2@@Z
       0x141F0A090: ?transformModelPoseToLocalPose@hkaSkeletonUtils@@SAXHPEBFPEIBVhkQsTransformf@@PEIAV2@@Z
+      0x141F0A0C0: transformModelPoseToWorldPose
+      0x141F0A1F0: transformWorldPoseToModelPose
       0x141F0A560: ?transformWorldPoseToLocalPose@hkaSkeletonUtils@@SAXHPEBFAEBVhkQsTransformf@@PEIBV2@PEIAV2@@Z
   hkaTwoJointsIkSolver:
     funcs:

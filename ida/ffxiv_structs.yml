@@ -7346,6 +7346,30 @@ enums:
   values:
     "None": 0
     "ReverseRotation": 1
+- type: Client::Game::Character::LifeSkillContainer::LifeSkillVfx
+  name: LifeSkillVfx
+  underlying: byte
+  namespace: Client.Game.Character
+  flags: False
+  values:
+    "None": 0
+    "UnkCraft00": 2
+    "UnkCraft01": 3
+    "UnkCraft02": 4
+    "UnkCraft03": 5
+    "UnkCraft06": 6
+    "UnkCraft05": 7
+    "UnkCraft04": 8
+    "UnkCraft07": 9
+    "UnkCraft08": 10
+    "UnkCraft09": 11
+    "UnkCraft10": 12
+    "CraftEndFail": 13
+    "CraftEndNq": 14
+    "CraftEndHq": 15
+    "FishingRodLight": 16
+    "UnkFish17": 17
+    "MateriaMeld": 18
 - type: Client::Game::Character::LookAtContainer::BannerCameraFollowFlags
   name: BannerCameraFollowFlags
   underlying: byte
@@ -8378,6 +8402,18 @@ structs:
       name: poseLocal
     - type: Common::Base::Math::QsTransform::hkQsTransformf*
       name: poseModelOut
+  - signature: 48 83 EC ?? 4C 63 D1
+    return_type: void
+    name: transformLocalBoneToModelBone
+    parameters:
+    - type: int
+      name: boneIndex
+    - type: __int16*
+      name: parentIndices
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseLocal
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: boneModelOut
   - signature: 48 83 EC 38 4C 89 4C 24 ?? 4D 8B C8 4C 8D 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 83 C4 38 C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 48 83 EC 18
     return_type: void
     name: transformModelPoseToLocalPose
@@ -8390,6 +8426,30 @@ structs:
       name: poseModel
     - type: Common::Base::Math::QsTransform::hkQsTransformf*
       name: poseLocalOut
+  - signature: 48 83 EC ?? 48 63 C1 85 C9
+    return_type: void
+    name: transformModelPoseToWorldPose
+    parameters:
+    - type: int
+      name: numTransforms
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: worldFromModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseWorldOut
+  - signature: 85 C9 0F 8E ?? ?? ?? ?? 48 8B C4 48 89 58 ?? 48 89 70 ?? 57
+    return_type: void
+    name: transformWorldPoseToModelPose
+    parameters:
+    - type: int
+      name: numTransforms
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: worldFromModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseWorld
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseModelOut
   - signature: 40 57 48 83 EC 10 48 63 F9
     return_type: void
     name: transformLocalPoseToWorldPose
@@ -42152,17 +42212,13 @@ structs:
     name: ContainerInterface
     offset: 0
     base: true
-  - type: int
-    name: UnkActionTimelineId1
+  - type: unsigned int
+    name: QueuedActionTimelineIds
     offset: 16
-  - type: int
-    name: UnkActionTimelineId2
-    offset: 20
-  - type: int
-    name: UnkActionTimelineId3
-    offset: 24
-  - type: byte
-    name: VfxType1
+    size: 3
+    is_string: False
+  - type: Client::Game::Character::LifeSkillContainer::LifeSkillVfx
+    name: ToolVfx
     offset: 28
   - type: byte
     name: VfxType2
@@ -42797,6 +42853,18 @@ structs:
     offset: 33
   virtual_functions: []
   member_functions:
+  - signature: E8 ?? ?? ?? ?? 66 89 7B ?? EB
+    return_type: void
+    name: SetPose
+    parameters:
+    - type: Client::Game::Control::EmoteController*
+      name: this
+    - type: int
+      name: poseType
+    - type: byte
+      name: poseIdx
+    - type: Client::Game::Control::EmoteController::PlayEmoteOption*
+      name: options
   - signature: E8 ?? ?? ?? ?? 84 C0 75 ?? 48 39 5D
     return_type: char
     name: IsEmoting
@@ -57890,9 +57958,15 @@ structs:
   - type: int
     name: Position
     offset: 140
-  - type: int
-    name: NumRequested
+  - type: __int16
+    name: NumRequestedShort
     offset: 144
+  - type: byte
+    name: OrderMinor
+    offset: 146
+  - type: byte
+    name: OrderMajor
+    offset: 147
   - type: __int16
     name: ItemLevel
     offset: 148
@@ -57903,19 +57977,25 @@ structs:
     name: Slot
     offset: 151
   - type: byte
+    name: ClassJobId
+    offset: 152
+  - type: byte
     name: Tab
     offset: 153
-  - type: char
-    name: Unk9B
+  - type: byte
+    name: ItemLocation
+    offset: 154
+  - type: byte
+    name: TurnInAvailable
     offset: 155
   - type: byte
     name: Bonus
     offset: 156
   - type: char
-    name: IsInArmoury
+    name: IsArmouryGearsetItem
     offset: 157
-  - type: byte
-    name: TurnInAvailable
+  - type: char
+    name: IsHighQuality
     offset: 158
   member_functions: []
 - type: Client::UI::Agent::HudQueuedBattleTalk
@@ -58005,6 +58085,18 @@ structs:
       name: numberArray
     - type: Client::Game::Character::BattleChara*
       name: battleChara
+  - signature: E8 ?? ?? ?? ?? 40 0A F8 B9
+    return_type: char
+    name: UpdateWorldTravelToDo
+    parameters:
+    - type: Client::UI::Agent::HudStatus*
+      name: this
+    - type: Component::GUI::NumberArrayData*
+      name: numberArray
+    - type: Component::GUI::StringArrayData*
+      name: stringArray
+    - type: char
+      name: force
 - type: Client::UI::Agent::ItemCatalogContextEvent
   name: ItemCatalogContextEvent
   namespace: Client.UI.Agent
@@ -107037,6 +107129,12 @@ structs:
   - type: unsigned int
     name: YesNo2Id
     offset: 48
+  - type: unsigned int
+    name: StatusAddonId
+    offset: 52
+  - type: unsigned int
+    name: ReadyAddonId
+    offset: 56
   - type: unsigned __int16*
     name: HomeWorldId
     offset: 64
@@ -107052,12 +107150,24 @@ structs:
   - type: Client::System::String::Utf8String
     name: DestinationWorldName
     offset: 184
-  - type: unsigned __int16
-    name: TransportFlag
+  - type: char
+    name: IsInQueue
     offset: 288
-  - type: __int64
-    name: QueueTimer2
+  - type: char
+    name: IsReady
+    offset: 289
+  - type: unsigned int
+    name: QueueStartTime
     offset: 292
+  - type: unsigned int
+    name: QueueElapsedSeconds
+    offset: 296
+  - type: unsigned int
+    name: QueuePosition
+    offset: 300
+  - type: unsigned int
+    name: QueueEstimatedWait
+    offset: 304
   - type: byte
     name: BetweenAreas
     offset: 312
@@ -107185,6 +107295,16 @@ structs:
       name: currentWorld
     - type: unsigned __int16
       name: targetWorld
+  - signature: 40 53 48 83 EC 20 85 D2 44 89 81 ?? ?? ?? ?? B8 01 00 00 00
+    return_type: void
+    name: SetQueueStatus
+    parameters:
+    - type: Client::UI::Agent::AgentWorldTravel*
+      name: this
+    - type: unsigned int
+      name: position
+    - type: unsigned int
+      name: estimatedWait
 - type: Client::UI::Agent::AozContentData
   name: AozContentData
   namespace: Client.UI.Agent
@@ -167360,6 +167480,8 @@ structs:
     offset: 56
   - name: ProcessUIEvent
     offset: 208
+  - name: IsAcceptSayEvent
+    offset: 240
   - name: ProcessListenItemCallback
     offset: 608
   - name: GetIconId
@@ -239438,6 +239560,427 @@ structs:
     return_type: char
     parameters:
     - type: Client::UI::AddonAreaMap*
+      name: this
+    - type: int
+      name: inputId
+    - type: char
+      name: a3
+  member_functions: []
+- type: Client::UI::AddonBait
+  name: AddonBait
+  namespace: Client.UI
+  union: False
+  size: 1048
+  fields:
+  - type: Component::GUI::AtkUnitBase
+    name: AtkUnitBase
+    offset: 0
+    base: true
+  - type: Client::UI::TabController
+    name: TabController
+    offset: 856
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Component::GUI::AtkEventListener*
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: ReceiveGlobalEvent
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Component::GUI::AtkEventType
+      name: eventType
+    - type: int
+      name: eventParam
+    - type: Component::GUI::AtkEvent*
+      name: atkEvent
+    - type: Component::GUI::AtkEventData*
+      name: atkEventData
+  - name: ReceiveEvent
+    offset: 16
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Component::GUI::AtkEventType
+      name: eventType
+    - type: int
+      name: eventParam
+    - type: Component::GUI::AtkEvent*
+      name: atkEvent
+    - type: Component::GUI::AtkEventData*
+      name: atkEventData
+  - name: Open
+    offset: 24
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: unsigned int
+      name: depthLayer
+  - name: Close
+    offset: 32
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: char
+      name: fireCallback
+  - name: Show
+    offset: 40
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: char
+      name: disableShowTransition
+    - type: unsigned int
+      name: unsetShowHideFlags
+  - name: Hide
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: char
+      name: disableHideTransition
+    - type: char
+      name: callCloseCallback
+    - type: unsigned int
+      name: setShowHideFlags
+  - name: SetPosition
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: __int16
+      name: x
+    - type: __int16
+      name: y
+  - name: SetX
+    offset: 64
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: __int16
+      name: value
+  - name: SetY
+    offset: 72
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: __int16
+      name: value
+  - name: GetX
+    offset: 80
+    return_type: __int16
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: GetY
+    offset: 88
+    return_type: __int16
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: GetPosition
+    offset: 96
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: __int16*
+      name: outX
+    - type: __int16*
+      name: outY
+  - name: SetAlpha
+    offset: 104
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: byte
+      name: alpha
+  - name: SetScale
+    offset: 112
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: float
+      name: scale
+    - type: char
+      name: a3
+  - name: GetSize
+    offset: 120
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: unsigned __int16*
+      name: outWidth
+    - type: unsigned __int16*
+      name: outHeight
+    - type: char
+      name: scaled
+  - name: Hide2
+    offset: 128
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: SetScaleToHudLayoutScale
+    offset: 136
+    return_type: __int8
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: ShouldCollideWithWindow
+    offset: 144
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Component::GUI::AtkCollisionNode*
+      name: collisionNode
+  - name: OnMove
+    offset: 160
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: HandleCursorTypeChange
+    offset: 176
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: ShouldIgnoreInputs
+    offset: 184
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: GetRootNode
+    offset: 192
+    return_type: Component::GUI::AtkResNode*
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: GetWindowBounds
+    offset: 216
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Common::Math::Bounds*
+      name: outBounds
+  - name: GetRootBounds
+    offset: 240
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Common::Math::Bounds*
+      name: outBounds
+  - name: SetDepthLayer
+    offset: 248
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: unsigned int
+      name: depthLayerIndex
+  - name: ShouldAllowCursorFocus
+    offset: 256
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: GetUnitBaseForFocus
+    offset: 280
+    return_type: Component::GUI::AtkUnitBase*
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: Focus
+    offset: 296
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: Initialize
+    offset: 328
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: Finalizer
+    offset: 336
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: Update
+    offset: 344
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: float
+      name: delta
+  - name: Draw
+    offset: 352
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: LoadUldResourceHandle
+    offset: 368
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: CheckWindowCollisionAtCoords
+    offset: 376
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: __int16
+      name: x
+    - type: __int16
+      name: y
+  - name: OnSetup
+    offset: 392
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: unsigned int
+      name: valueCount
+    - type: Component::GUI::AtkValue*
+      name: values
+  - name: OnRefresh
+    offset: 408
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: unsigned int
+      name: valueCount
+    - type: Component::GUI::AtkValue*
+      name: values
+  - name: OnRequestedUpdate
+    offset: 416
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Component::GUI::NumberArrayData**
+      name: numberArrayData
+    - type: Component::GUI::StringArrayData**
+      name: stringArrayData
+  - name: FireCloseCallback
+    offset: 432
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: SetSizeFromConfig
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: float
+      name: width
+    - type: float
+      name: height
+  - name: HandleCustomInput
+    offset: 456
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: Component::GUI::AtkEventData::AtkInputData*
+      name: inputData
+  - name: OnFocusChange
+    offset: 472
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: char
+      name: isFocused
+  - name: OnScreenSizeChange
+    offset: 480
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: int
+      name: width
+    - type: int
+      name: height
+  - name: OnConfigLoaded
+    offset: 488
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: char
+      name: isInitialLoad
+  - name: OnMouseOver
+    offset: 496
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: OnMouseOut
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: IsFullyLoaded
+    offset: 528
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+  - name: PlaySoundEffect
+    offset: 536
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: int
+      name: soundEffectId
+  - name: HandleDPadInput
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
+      name: this
+    - type: int
+      name: inputId
+    - type: char
+      name: a3
+  - name: HandleBackButtonInput
+    offset: 568
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonBait*
       name: this
     - type: int
       name: inputId
